@@ -1,0 +1,44 @@
+<!-- This is the side menu component -->
+
+<nav class="bg-gray-800 text-white p-2 min-h-screen flex flex-col sm:flex-row transition-all duration-300 ease-in-out">
+  <button (click)="collapsed.set(!collapsed())"
+    class=" text-white md:text-sm ml-6 md:text-blue-700 hover:bg-gray-600 rounded-md p-2">
+    <mat-icon>menu</mat-icon>
+  </button>
+  @if (collapsed() ) {
+
+    <nav [@expandContractMenu] class="sm:w-1/7 sm:border-r sm:border-white transition-all duration-200 ease-in-out">
+      @for( item of menuItems; track $index  ) {
+        <a class="flex items-center py-2 px-4 rounded-md hover:bg-gray-700 transition-all duration-200 ease-in-out"
+        [routerLink]="item.path"
+        routerLinkActive="bg-blue-800">
+      </a>
+      }
+    </nav>
+  }
+  <div class="sm:w-full p-4">
+    <router-outlet />
+  </div>
+</nav>
+
+
+
+ <!--  <nav *ngIf="!collapsed()" [@expandContractMenu]
+    class="sm:w-1/4 sm:border-r sm:border-white transition-all duration-200 ease-in-out">
+    <a class="flex items-center py-2 px-4 rounded-md hover:bg-gray-700 transition-all duration-200 ease-in-out"
+      routerLink="/dashboard" [ngClass]='{ "bg-gray-600": isActive("/dashboard") }'>
+
+      <mat-icon class=" mr-2">dashboard</mat-icon>
+      Dashboard
+    </a>
+    <a class="flex items-center py-2 px-4 rounded-md hover:bg-gray-700 transition-all duration-200 ease-in-out"
+      routerLink="/formularios" routerLinkActive="bg-gray-600">
+      <i class="fa fa-users fa-fw mr-2"></i>
+      Formularios
+    </a>
+    <a class="flex items-center py-2 px-4 rounded-md hover:bg-gray-700 transition-all duration-200 ease-in-out"
+      routerLink="/ingresos" routerLinkActive="bg-blue-600">
+      <i class="fa fa-sign-in fa-fw mr-2"></i>
+      Ingresos
+    </a>
+  </nav> -->

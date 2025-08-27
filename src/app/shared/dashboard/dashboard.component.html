@@ -1,0 +1,45 @@
+<div class=" bg-gray-600 text-white p-3 mb-3 shadow-md rounded-md ">
+  <h2 class="font-bold text-2xl">
+    <i class="fas fa-tachometer-alt"></i>
+   DashBoard
+  </h2>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div class="bg-gradient-to-br from-blue-500 to-amber-300 shadow-md rounded-md p-10 animate-fadeIn">
+    <h2 class="text-xl font-semibold">Card 1</h2>
+    <p>Content for card 1</p>
+  </div>
+  <div class="bg-gray-500 shadow-md rounded-md p-4 mb-4 animate-fadeIn">
+    <h2 class="text-xl font-semibold">Card 2</h2>
+    <p>Content for card 2: </p>
+  </div>
+  <div class="bg-gray-500 shadow-md rounded-md p-4 mb-4">
+    <h2 class="text-xl font-semibold">Card 3</h2>
+    <p>Content for card 3</p>
+  </div>
+
+  <!--Comentarios -->
+  <div class="bg-gray-600 rounded-md shadow-md p-4 mb-4">
+    <h2 class="text-xl font-bold">Últimos comentarios</h2>
+    <div class="mt-4 overflow-y-auto max-h-48">
+        @for (comment of comments; track $index) {
+            <div class="flex items-center py-2 border-b border-gray-500">
+                <img src="assets/imgs/Angular17.ico" alt="" class="w-8 h-8 rounded-full mr-3">
+                <div>
+                    <p>{{ comment.user }}</p>
+                    <p>{{ comment.text }}</p>
+                <!--     <p>{{ comment.date | date: "short" }}</p> -->
+                  <p>{{ comment.date}}</p>
+
+                </div>
+            </div>
+        }
+        @if (comments.length ===0) {
+          <section class="text-center text-white text-lg mt-4"> No Existen comentarios</section>
+        }
+
+    </div>
+
+</div>
+  </div>

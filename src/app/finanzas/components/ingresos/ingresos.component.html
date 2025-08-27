@@ -1,0 +1,147 @@
+<div class="container mx-auto my-4 p-4 bg-gradient-to-r from-green-300 to-blue-200 shadow-md rounded-2xl">
+  <h3 class="text-blue-700 bg-gray-100 font-bold text-xl mb-4 text-center">INGRESOS</h3>
+  <div class="flex flex-col lg:flex-row gap-6">
+    <!-- Sección Registro -->
+    <div class="flex-0.5   bg-white shadow rounded-xl p-4">
+      <h2 class="font-bold text-blue-600 text-lg mb-2 text-center lg:text-center
+      ">REGISTRO</h2>
+      <form
+        [formGroup]="form" (ngSubmit)="submit()"
+        class="p-2 px-8 bg-white shadow rounded-xl space-y-3"
+      >
+        <!-- Fecha -->
+        <div>
+          <label for="fecha" class="block font-semibold">Fecha</label>
+          <input
+            type="date"
+            formControlName="fecha"
+            class="w-full border rounded px-3 py-2 bg-blue-300"
+          />
+             @if ( formUtils.isValidField( form, 'fecha') ) {
+          <span class="form-text  text-red-500">
+            {{ formUtils.getFieldError(form, "fecha") }}
+          </span>
+          }
+        </div>
+
+        <!-- Cantidad -->
+        <div>
+          <label for="cantidad" class="block font-semibold">Cantidad ($)</label>
+          <input type="text" formControlName="cantidad"
+          (input)="formatCurrency($event)"
+            class="w-full border rounded px-3 py-2"
+            />
+           @if ( formUtils.isValidField( form, 'cantidad') ) {
+          <span class="form-text  text-red-500">
+            {{ formUtils.getFieldError(form, "cantidad") }}
+          </span>
+          }
+        </div>
+
+        <!-- Categoría -->
+        <div>
+          <label for="categoria" class="block font-semibold">Categoría</label>
+          <select formControlName="categoria" class="w-full border rounded px-3 py-2">
+            <option value="" disabled selected>Seleccione una categoría</option>
+            @for (cat of categorias(); track $index) {
+            <option [value]="cat.id">{{ cat.nombreCategoria }}</option>
+            }
+          </select>
+          @if ( formUtils.isValidField( form, 'categoria') ) {
+          <span class="form-text text-red-500">
+            {{ formUtils.getFieldError(form, "categoria") }}
+          </span>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div>
+          <label for="descripcion" class="block font-semibold">Descripción</label>
+          <textarea
+           formControlName="descripcion"
+           rows="3"
+            class="w-full border rounded px-3 py-1.5 text-white bg-base-100
+                   placeholder-blue-200 text-xs font-normal tracking-wide"
+            placeholder="Descripción del ingreso (opcional)...">
+        </textarea>
+
+        </div>
+
+        <!-- Botón -->
+        @if (form.valid){
+        <button type="submit" (click)="submit()"
+        class="btn btn-primary text-white px-4 py-2 rounded hover:bg-blue-700 w-full">
+          {{ form.get('id')?.value ? 'Actualizar ingreso' : 'Registrar ingreso..' }}
+        </button>
+        }
+      </form>
+    </div>
+
+    &nbsp;
+    <!-- Espacio entre secciones -->
+
+
+    <!-- Sección Tabla Lista -->
+    <div class="flex-1  bg-white shadow rounded-xl p-4">
+      <h2 class="font-bold text-blue-500 text-lg mb-2 text-center lg:text-center font-montserrat">LISTA</h2>
+      <div class="overflow-x-auto">
+
+          <table class="min-w-full bg-white rounded-xl shadow">
+      <thead>
+        <tr class="bg-gray-200 text-gray-700 text-left font-montserrat">
+          <th class="px-4 py-2">Fecha</th>
+          <th class="px-4 py-2">Categoría</th>
+          <th class="px-4 py-2">Cantidad</th>
+          <th class="px-4 py-2">Descripción</th>
+          <th class="px-4 py-2">Acciones</th>
+          <th class="px-4 py-2"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ingreso of pagedIngresos(); track ingreso.cantidad) {
+          <tr class="border-t">
+            <td class="px-4 py-2">{{ ingreso.fechaIngreso }}</td>
+            <td class="px-4 py-2">{{ ingreso.categoriaIngresos.nombreCategoria}}</td>
+            <td class="px-4 py-2 text-green-600 font-bold text-center">{{ ingreso.cantidad | currency }}</td>
+            <td class="px-4 py-2">{{ ingreso.descripcion }}</td>
+            <td class="px-4 py-2">
+
+              <button (click)="editIngreso(ingreso)" class="btn btn-info btn-sm text-white">
+                <mat-icon class="mat-18">edit</mat-icon>
+              </button>
+              <button (click)="deleteIngreso(ingreso)" class="btn btn-error btn-sm text-white">
+                <mat-icon class="mat-18">delete</mat-icon>
+              </button>
+            </td>
+            <td class="px-4 py-2"></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <mat-paginator [length]="ingresos$().length"
+                   [pageSize]="pageSize()"
+                   [pageSizeOptions]="[5, 10, 20]"
+                   (page)="onPageChange($event)"
+                   showFirstLastButtons>
+    </mat-paginator>
+
+
+
+      </div>
+    </div>
+
+     <!-- <div class="flex-1  bg-white shadow rounded-xl p-4">
+      <h2 class="font-bold text-blue-500 text-lg mb-2 text-center lg:text-center">LISTA</h2>
+      <div class="overflow-x-auto">
+
+      <app-grid [data]="dataSource.data" [displayedColumns]="displayedColumns" />
+
+      </div>
+    </div> -->
+
+
+  </div>
+
+  <div class="divider divider-neutral my-6"></div>
+</div>
