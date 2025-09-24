@@ -1,0 +1,281 @@
+<div class="container mx-auto p-4 bg-base-100 min-h-screen">
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-primary font-montserrat">Gestión de Presupuestos</h1>
+    <p class="text-gray-600 mt-2">Sistema de control y seguimiento financiero</p>
+  </div>
+
+  <div class="flex flex-col lg:flex-row gap-6">
+    <!-- Formulario de registro -->
+    <div class="lg:w-1/3 shadow-lg rounded-2xl p-6 bg-white border border-gray-100">
+      <h2 class="font-bold text-blue-600 text-xl mb-4 text-center font-montserrat">Registro de Presupuesto</h2>
+
+      <form autocomplete="off" [formGroup]="presupForm" (ngSubmit)="submit()" class="space-y-4">
+        <!-- Fecha -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text font-semibold">Fecha</span>
+          </label>
+          <input type="date" formControlName="fecha" class="input input-bordered w-full"
+            [class.input-error]="formUtils.isValidField(presupForm, 'fecha')" />
+          @if (formUtils.isValidField(presupForm, 'fecha')) {
+          <label class="label">
+            <span class="label-text-alt text-error">{{ formUtils.getFieldError(presupForm, "fecha") }}</span>
+          </label>
+          }
+        </div>
+
+        <!-- Categoría -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text font-semibold">Categoría</span>
+          </label>
+          <select formControlName="categoriaGastos" class="select select-bordered w-full"
+            [class.select-error]="formUtils.isValidField(presupForm, 'categoriaGastos')">
+            <option value="" disabled selected>Seleccione una categoría</option>
+            @for (cat of listGastosResource.value(); track cat.id) {
+            <option [value]="cat.id">{{ cat.nombreCategoria }}</option>
+            }
+          </select>
+          @if (formUtils.isValidField(presupForm, 'categoriaGastos')) {
+          <label class="label">
+            <span class="label-text-alt text-error">{{ formUtils.getFieldError(presupForm, "categoriaGastos") }}</span>
+          </label>
+          }
+        </div>
+
+        <!-- Monto -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text font-semibold">Valor ($)</span>
+          </label>
+          <input type="number" formControlName="monto" class="input input-bordered w-full"
+            [class.input-error]="formUtils.isValidField(presupForm, 'monto')" />
+          @if (formUtils.isValidField(presupForm, 'monto')) {
+          <label class="label">
+            <span class="label-text-alt text-error">{{ formUtils.getFieldError(presupForm, "monto") }}</span>
+          </label>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text font-semibold">Descripción</span>
+          </label>
+          <input type="text" formControlName="descripcion" class="input input-bordered w-full"
+            [class.input-error]="formUtils.isValidField(presupForm, 'descripcion')" />
+          @if (formUtils.isValidField(presupForm, 'descripcion')) {
+          <label class="label">
+            <span class="label-text-alt text-error">{{ formUtils.getFieldError(presupForm, "descripcion") }}</span>
+          </label>
+          }
+        </div>
+
+        <!-- Botón de envío -->
+        <div class="form-control mt-6">
+          <button type="submit" [disabled]="presupForm.invalid" class="btn btn-primary w-full">
+            {{ presupForm.get('id')?.value ? 'Actualizar' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tabla y reportes -->
+    <div class="lg:w-2/3">
+      <!-- Tabla de presupuestos -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-gray-100">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-bold text-blue-500 text-xl font-montserrat">Presupuesto del Mes</h2>
+          <div class="flex items-center">
+            <span class="text-sm text-gray-500 mr-2">Filtrar:</span>
+            <select class="select select-bordered select-sm">
+              <option>Todos</option>
+              <option>Este mes</option>
+              <option>Por categoría</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="table table-zebra">
+            <thead>
+              <tr class="bg-base-content text-base-100">
+                <th class="w-12">Sel.</th>
+                <th>Fecha</th>
+                <th>Categoría</th>
+                <th class="text-right">Valor</th>
+                <th>Descripción</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (presup of presupResource.value(); track $index) {
+              <tr>
+                <td>
+                  <input type="checkbox" class="checkbox checkbox-sm" />
+                </td>
+                <td>{{presup.fecha | date:'shortDate'}}</td>
+                <td>
+                  <div class="badge badge-outline">{{presup.categoriaGastos.nombreCategoria}}</div>
+                </td>
+                <td class="text-right font-mono">
+                  {{presup.monto | currency:'COP':'symbol-narrow':'1.0-0'}}
+                </td>
+                <td class="max-w-xs truncate">{{presup.descripcion}}</td>
+                <td class="text-center">
+                  <div class="flex justify-center space-x-2">
+                    <button (click)="updatePresupuesto(presup)" class="btn btn-ghost btn-sm text-primary">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                    <button (click)="deletePresupuesto(presup)" class="btn btn-ghost btn-sm text-error">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Resumen de la tabla -->
+        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+          <div class="text-sm text-gray-500">
+            Mostrando {{presupResource.value()?.length || 0}} registros
+          </div>
+          <div class="stats shadow bg-amber-300/35">
+            <div class="stat">
+              <div class="stat-title font-montserrat text-gray-700 text-1xl font-bold">Total Presupuestado.</div>
+              <div class="stat-value text-lg text-accent">
+                {{calcularTotal() | currency:'COP':'symbol-narrow':'1.0-0'}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -----------------------------------Inicio Seccion 2--------------------------------------------->
+      <!-- Reportes por categoría -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+        <h3 class="font-bold text-blue-700 text-xl mb-4 font-montserrat">Reportes por Categoría</h3>
+
+        @if (reportesporcategoResource.isLoading()) {
+        <div class="flex justify-center items-center h-32">
+          <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+        } @else if (reportesporcategoResource.error()) {
+        <div class="alert alert-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Error al cargar los reportes. Intente nuevamente.</span>
+        </div>
+        } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          @for (report of reportesporcategoResource.value(); track report.categoria) {
+          <div class="card bg-base-100 shadow-md">
+            <div class="card-body p-4">
+              <h4 class="card-title text-sm font-mono uppercase">{{ report.categoria }}</h4>
+              <div class="text-xs text-blue-500 font-poppins mb-2">Periodo: {{ report.periodo }}</div>
+
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-semibold">Presupuesto:</span>
+                <span class="font-mono">{{ report.presupuesto | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-semibold">Gasto:</span>
+                <span class="font-mono">{{ report.gasto | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+
+              <div class="divider my-1"></div>
+
+              <div class="flex justify-between items-center">
+                <span class="font-semibold">Saldo Actual:</span>
+                <span class="font-mono" [class.text-success]="report.saldo >= 0" [class.text-error]="report.saldo < 0">
+                  {{ report.saldo | currency:'COP':'symbol-narrow':'1.0-0' }}
+                </span>
+              </div>
+
+              <!-- Barra de progreso -->
+              <div class="mt-2">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-accent text-xs">Ejecución presupuestal</span>
+                  <span>{{ calcularPorcentaje(report.presupuesto, report.gasto!) }}%</span>
+                </div>
+                <progress class="progress w-full"
+                  [class.progress-primary]="calcularPorcentaje2(report.presupuesto, report.gasto!) <= 75"
+                  [class.progress-warning]="calcularPorcentaje2(report.presupuesto, report.gasto!) > 75 && calcularPorcentaje2(report.presupuesto, report.gasto!) <= 90"
+                  [class.progress-error]="calcularPorcentaje2(report.presupuesto, report.gasto!) > 90"
+                  [value]="calcularPorcentaje2(report.presupuesto, report.gasto!)" max="100">
+                </progress>
+              </div>
+              <!-- Fin barra -->
+            </div>
+          </div>
+          }
+        </div>
+        }
+      </div>
+      <!-- -----------------------------------Fin Seccion 2--------------------------------------------->
+    </div>
+  </div>
+
+  <div class="divider my-1"></div>
+
+  <!-- -----------------------------------Inicio Tabla 2--------------------------------------------->
+  <!-- Tabla 2 -->
+
+  <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+    <h2 class="font-bold text-blue-500 text-xl mb-4">Reporte Financiero General</h2>
+
+    @if (reportTotalesResource.isLoading()) {
+    <div class="flex justify-center items-center h-32">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+    } @else if (reportTotalesResource.error()) {
+    <div class="alert alert-error">Error al cargar reporte</div>
+    } @else {
+    <div class="stats shadow mb-6">
+      <div class="stat">
+        <div class="stat-title">Ingresos Totales</div>
+        <div class="stat-value text-success">
+          {{ totalGeneralIngresos() | currency:'COP':'symbol-narrow':'1.0-0' }}
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Gastos Totales</div>
+        <div class="stat-value text-error">
+          {{ totalGeneralGastos() | currency:'COP':'symbol-narrow':'1.0-0' }}
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Presupuesto Total</div>
+        <div class="stat-value text-accent">
+          {{ totalGeneralPresupuesto() | currency:'COP':'symbol-narrow':'1.0-0' }}
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Balance General</div>
+        <div class="stat-value" [class.text-success]="balanceGeneral() >= 0" [class.text-error]="balanceGeneral() < 0">
+          {{ balanceGeneral() | currency:'COP':'symbol-narrow':'1.0-0' }}
+        </div>
+      </div>
+    </div>
+
+    }
+  </div>
+  <!-- -----------------------------------Fin Tabla 2--------------------------------------------->
+
+</div>

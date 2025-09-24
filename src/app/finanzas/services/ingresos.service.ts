@@ -63,7 +63,6 @@ export class IngresosService {
 
   // Metodo Lista de ingresos
   getIngresos_List(): Observable<Reg_Ingresos[]> {
-    //console.log('LIstado de Ingresos Son:', `${this._endPoint}api/ingresos/listIngreso`);
     return this._http
       .get<ApiResponse<Reg_Ingresos[]>>(
         `${this._endPoint}api/ingresos/listIngreso`,
@@ -85,9 +84,7 @@ export class IngresosService {
   AddIngresos(ingreso: Reg_Ingresos_Dto): Observable<Reg_Ingresos> {
     return this._http
       .post<ApiResponse<Reg_Ingresos>>(
-        `${this._endPoint}api/ingresos/addIngreso`,
-        ingreso
-      )
+        `${this._endPoint}api/ingresos/addIngreso`, ingreso)
       .pipe(
         map((resp) => {
           console.log('Response from backend:', resp);
@@ -101,14 +98,10 @@ export class IngresosService {
       );
   }
 
-  UpdateIngreso(
-    id: number,
-    ingreso: Reg_Ingresos_Dto
-  ): Observable<Reg_Ingresos> {
+  UpdateIngreso(id: number,ingreso: Reg_Ingresos_Dto): Observable<Reg_Ingresos> {
     return this._http
       .put<ApiResponse<Reg_Ingresos>>(
-        `${this._endPoint}api/ingresos/updIngreso/${id}`,
-        ingreso
+        `${this._endPoint}api/ingresos/updIngreso/${id}`, ingreso
       )
       .pipe(
         map((resp) => {

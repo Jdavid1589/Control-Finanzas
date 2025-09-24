@@ -1,9 +1,6 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, signal } from '@angular/core';
-import { RouterModule } from '@angular/router';
-
-
-
+import { Component, input, signal } from '@angular/core';
+import { RouterLink, RouterModule } from '@angular/router';
 
 
 interface Comments  {
@@ -14,7 +11,7 @@ interface Comments  {
 
 @Component({
   selector: 'dashboard',
-  imports: [RouterModule, CommonModule],
+  imports: [RouterModule, CommonModule, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   providers: [DatePipe] // necesario si lo vas a inyectar
@@ -22,7 +19,9 @@ interface Comments  {
 export default class DashboardComponent  {
 
   collapsed = signal(false);
-  
+
+   //gastos = input.required<IGastos>();
+
   comments: Comments[] = [
     {
         user: 'User1',

@@ -9,12 +9,14 @@ export interface ApiResponse<T> {
   object: T;
 }
 
+
 // Para lo que recibes del backend (listar)
 export interface IGastos {
-  id: number;
+  id: number | null ;
   fechaGasto: string;
   montoGasto: number;
   categoriaGastos: ICategoryGastos;
+
 
 }
 
@@ -22,7 +24,7 @@ export interface IGastos {
 export interface IGastos_Dto {
   fechaGasto: string;
   montoGasto: number;
-  categoriaGastosId: number;
+  categoriaGastos: number; // Solo el ID del Ingreso
 }
 
 export interface ICategoryGastos{

@@ -9,10 +9,29 @@ export interface ApiResponse<T> {
 }
 
 export interface IPresupuesto {
-  id?: number;
-  categoria: string;
-  mes: string; // ejemplo: "2025-08"
+  id: number | null;
+  fecha: string;
+  categoriaGastos: ICategoryGastos ;
   monto: number;
+  descripcion: string;
+}
+
+export interface IPresupuesto_dto {
+  fecha: string;
+  categoriaGastos: number ;
+  monto: number;
+  descripcion: string;
+}
+
+
+export interface CategoriaGastos {
+  nombreCategoria: string;
+}
+
+
+export interface ICategoryGastos{
+  id:               number;
+  nombreCategoria:    string;
 }
 
 

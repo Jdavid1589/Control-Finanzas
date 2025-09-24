@@ -7,41 +7,45 @@ export interface CustomRoute extends Route {
 }
 
 export const routes: Routes = [
+  {
+    path: '',
+    title: 'control Finanzas',
+    loadComponent: () => import('.//shared/layouts/store-front-layout/store-front-layout.component'),
+/*     loadComponent: () => import('./shared/home-alternative/home-alternative.component'), */
+  /*   loadComponent: () => import('.//home/home.component'), */
+    children: [
+       {
+        path: '',
+        loadComponent: () => import('./shared/dashboard/dashboard.component'),
+      },
+      {
+        path: 'ingresos',
+        title: 'Ingresos',
+        loadComponent: () =>
+          import('./finanzas/components/ingresos/ingresos.component'),
+      },
+      {
+        path: 'gastos',
+        title: 'Gastos',
+        loadComponent: () =>
+          import('./finanzas/components/gastos/gastos.component'),
+      },
+      {
+        path: 'presupuesto',
+        title: 'Presupuesto',
+        loadComponent: () =>
+          import('./finanzas/components/presupuesto/presupuesto.component'),
+      },
+    ],
+  },
+  {
+    path: '**',
+    redirectTo: '',
+  },
 
-  {
-    path: 'home',
-    title: 'Bienvenido',
-    loadComponent: () => import('./home/home.component'),
-  },
-  {
-    path: 'dashboard',
-    title: 'Dasboard',
-    loadComponent: () => import('./shared/dashboard/dashboard.component'),
-  },
-  {
-    path: 'ingresos',
-    title: 'Ingresos',
-    loadComponent: () => import('./finanzas/components/ingresos/ingresos.component'),
-  },
-  {
-    path: 'gastos',
-    title: 'Gastos',
-    loadComponent: () => import('./finanzas/components/gastos/gastos.component'),
-  },
+
 
   /* ------------- */
-  {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
-
-  },
-
-  {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
-  },
 ];
 
 /* Rutas Opcionales */
@@ -75,4 +79,3 @@ export const routes: Routes = [
     redirectTo: '/Dashboard'
   },
 ]; */
-

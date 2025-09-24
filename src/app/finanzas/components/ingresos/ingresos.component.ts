@@ -8,10 +8,13 @@ import { IngresosService } from '../../services/ingresos.service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { ICategoryIngresos, Reg_Ingresos, Reg_Ingresos_Dto } from '../../interface/Ingresos.model';
-import { FormUtils } from '../../../Util/FormUtils';
+
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { GridComponent } from '../../../shared/grid/grid.component';
+import { PaginationService } from '../../../shared/pagination/pagination.service';
+import { FormUtils } from 'src/app/Util/FormUtils';
+import { DetalleMensual, ReporteFinanciero } from '@finanzas/interface/reportes.model';
+import { ReportesService } from '@finanzas/services/reportes.service';
 
 
 
@@ -23,33 +26,36 @@ const MATERIAL_MODULES = [
 @Component({
   selector: 'ingresos',
   imports: [
-/*     GridComponent, */
     CommonModule,
     ReactiveFormsModule,
     MatTableModule,
     MatPaginatorModule,
     MATERIAL_MODULES,
+    /* PaginationComponent */
   ],
   templateUrl: './ingresos.component.html',
   providers: [DecimalPipe, CurrencyPipe],
   styleUrl: './ingresos.component.css',
 })
 export default class IngresosComponent implements OnInit {
-
   // Definimos las columnas que queremos mostrar en la tabla
-   displayedColumns: string[] = ['fecha','categoria','cantidad', 'descripcion' ];
-   dataSource = new MatTableDataSource<Reg_Ingresos>();
-   //data = input<Reg_Ingresos[]>();
+  displayedColumns: string[] = [
+    'fecha',
+    'categoria',
+    'cantidad',
+    'descripcion',
+  ];
+  dataSource = new MatTableDataSource<Reg_Ingresos>();
 
+  //data = input<Reg_Ingresos[]>();
   //   displayedColumns: string[] = (['fecha','categoria','cantidad', 'descripcion'] as (keyof Reg_Ingresos)[])
-    // .map(key => key as string);
-    //  dataSource: MatTableDataSource<Reg_Ingresos>;
-
-
+  // .map(key => key as string);
+  //  dataSource: MatTableDataSource<Reg_Ingresos>;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   ingresos$ = signal<Reg_Ingresos[]>([]);
+  private servicesReportes$ = inject(ReportesService);
   private fb = inject(FormBuilder);
   private currencyPipe = inject(CurrencyPipe);
 
@@ -57,7 +63,7 @@ export default class IngresosComponent implements OnInit {
   private ingresoService = inject(IngresosService);
   formUtils = FormUtils;
 
-
+  paginationService = inject(PaginationService);
   pageSize = signal(5);
   currentPage = signal(0);
 
@@ -67,17 +73,43 @@ export default class IngresosComponent implements OnInit {
     return this.ingresos$().slice(startIndex, startIndex + this.pageSize());
   });
 
-
-
-
   // Método para manejar el cambio de página
   onPageChange(event: PageEvent) {
     this.currentPage.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
   }
 
+  // Calcular el número total de páginas
+  getTotalPages(): number {
+    return Math.ceil(this.ingresos$().length / this.pageSize());
+  }
 
-//Formulario para registrar ingresos
+  // Cambiar de página
+  changePage(page: number): void {
+    if (page >= 0 && page < this.getTotalPages()) {
+      this.currentPage.set(page);
+    }
+  }
+
+  // Generar array de números de página para mostrar
+  getPages(): number[] {
+    const totalPages = this.getTotalPages();
+    const current = this.currentPage();
+    const delta = 2; // Número de páginas a mostrar alrededor de la actual
+    const range = [];
+
+    for (
+      let i = Math.max(0, current - delta);
+      i <= Math.min(totalPages - 1, current + delta);
+      i++
+    ) {
+      range.push(i);
+    }
+
+    return range;
+  }
+
+  //Formulario para registrar ingresos
   form: FormGroup = this.fb.group({
     id: [null], // <-- Campo oculto para detectar edición
     fecha: ['', Validators.required],
@@ -86,97 +118,117 @@ export default class IngresosComponent implements OnInit {
     descripcion: [''], // opcional
   });
 
+  // -------------------------------
+  // 📌 Servicios Reactivos
 
+  ingresosResource = rxResource({
+    loader: () => this.ingresoService.getIngresos_List(),
+  });
 
-  ngOnInit(): void {
-    this.loadCategorias();
-    this.getIngresos();
-  }
+  categoriasResource = rxResource({
+    //request: () => this.categorias,
+    loader: () => this.ingresoService.getCategoriaList(),
+  });
 
-/*   ingresosResource = rxResource({
-    request: () => ({ query: this.ingresos$() }),
-    loader: ({ request }) => {
-      if (!request.query) return of([]);
-      return this.ingresoService.getIngresos_List();
-    },
-  }); */
+  /* ---------------------Inicio Reportes Generales -------------------------------- */
+
+  // 1️⃣.1 Consumimos la API con rxResource Reporte Financiero
+  reportTotalesResource2 = rxResource<ReporteFinanciero, unknown>({
+    loader: () => this.servicesReportes$.getReporteFinanciero2(),
+  });
+
+  // 2️⃣ Computed para no repetir this.reportTotalesResource.value()?....
+  detalleMensual = computed<DetalleMensual[]>(
+    () => this.reportTotalesResource2.value()?.detalleMensual ?? []
+  );
+
+  balanceGeneral = computed(
+    () => this.reportTotalesResource2.value()?.balanceGeneral ?? 0
+  );
+
+  totalGeneralIngresos = computed(
+    () => this.reportTotalesResource2.value()?.totalGeneralIngresos ?? 0
+  );
+
+  totalGeneralGastos = computed(
+    () => this.reportTotalesResource2.value()?.totalGeneralGastos ?? 0
+  );
+
+  totalGeneralPresupuesto = computed(
+    () => this.reportTotalesResource2.value()?.totalGeneralPresupuesto ?? 0
+  );
+
+   /* ---------------------Fin Reportes Generales -------------------------------- */
 
   getIngresos() {
     this.ingresoService.getIngresos_List().subscribe({
       next: (data) => {
-      // console.log('Ingresos cargados:', data);  // <-- inspecciona esto
+        // console.log('Ingresos cargados:', data);  // <-- inspecciona esto
         this.ingresos$.set(data);
         this.dataSource.data = data; // Asigna los datos al dataSource
       },
     });
   }
 
-  private loadCategorias() {
-    this.ingresoService.getCategoriaList().subscribe({
-      next: (data) => this.categorias.set(data),
-      error: () =>
-        this.categorias.set([
-          { nombreCategoria: 'Otros' } as ICategoryIngresos,
-        ]),
+  //------------------------------------------------------------
+
+  // Método para iniciar la edición (llamado al hacer click en editar)
+  editIngreso(ingreso: Reg_Ingresos) {
+    if (!ingreso || !ingreso.id) return;
+
+    this.form.patchValue({
+      id: ingreso.id, // <--- ESTO es clave para que el submit detecte "update"
+      fecha: ingreso.fechaIngreso,
+      categoria: ingreso.categoriaIngresos.id,
+      cantidad: ingreso.cantidad,
+      descripcion: ingreso.descripcion,
     });
+    //  console.log('Ingreso a editar:', ingreso);
   }
 
-// Método para iniciar la edición (llamado al hacer click en editar)
-editIngreso(ingreso: Reg_Ingresos) {
-  if (!ingreso || !ingreso.id) return;
+  // Método para enviar el formulario (creación o actualización)
+  submit() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
 
-  this.form.patchValue({
-    id: ingreso.id, // <--- ESTO es clave para que el submit detecte "update"
-    fecha: ingreso.fechaIngreso,
-    categoria: ingreso.categoriaIngresos.id,
-    cantidad: ingreso.cantidad,
-    descripcion: ingreso.descripcion
-  });
-//  console.log('Ingreso a editar:', ingreso);
-}
+    const id = this.form.value.id; // Detectar si es edición
 
+    const ingresoDto: Reg_Ingresos_Dto = {
+      fechaIngreso: this.form.value.fecha,
+      categoriaIngresos: this.form.value.categoria,
+      cantidad:
+        parseFloat((this.form.value.cantidad + '').replace(/[^0-9.-]+/g, '')) ||
+        0,
+      descripcion: this.form.value.descripcion,
+    };
 
-submit() {
-  if (this.form.invalid) {
-    this.form.markAllAsTouched();
-    return;
+    if (id) {
+      // Modo actualización
+      this.ingresoService.UpdateIngreso(id, ingresoDto).subscribe({
+        next: (updated) => {
+          //   console.log('Ingreso actualizado:', updated);
+          this.getIngresos();
+          this.form.reset();
+        },
+        error: (err) => console.error('Error al actualizar:', err),
+      });
+    } else {
+      // Modo creación
+      this.ingresoService.AddIngresos(ingresoDto).subscribe({
+        next: () => {
+          //   console.log('Ingreso registrado:', ingresoDto);
+          this.getIngresos();
+          this.form.reset();
+        },
+        error: (err) => console.error('Error al guardar:', err),
+      });
+    }
   }
 
-  const id = this.form.value.id; // Detectar si es edición
-  const ingresoDto: Reg_Ingresos_Dto = {
-    fechaIngreso: this.form.value.fecha,
-    categoriaIngresos: this.form.value.categoria,
-    cantidad: parseFloat(
-    (this.form.value.cantidad + '').replace(/[^0-9.-]+/g, '')
-  ) || 0,
-    descripcion: this.form.value.descripcion,
-  };
-
-  if (id) {
-    // Modo actualización
-    this.ingresoService.UpdateIngreso(id, ingresoDto).subscribe({
-      next: (updated) => {
-     //   console.log('Ingreso actualizado:', updated);
-        this.getIngresos();
-        this.form.reset();
-      },
-      error: (err) => console.error('Error al actualizar:', err),
-    });
-  } else {
-    // Modo creación
-    this.ingresoService.AddIngresos(ingresoDto).subscribe({
-      next: () => {
-     //   console.log('Ingreso registrado:', ingresoDto);
-        this.getIngresos();
-        this.form.reset();
-      },
-      error: (err) => console.error('Error al guardar:', err),
-    });
-  }
-  }
-
-
-  deleteIngreso(ingresos: Reg_Ingresos){
+  // Método para eliminar un ingreso
+  deleteIngreso(ingresos: Reg_Ingresos) {
     const id = ingresos.id;
     if (!id) {
       console.error('ID de ingreso no válido:', id);
@@ -188,7 +240,19 @@ submit() {
     });
   }
 
-  /* ----------------------- Util------------------------ */
+/* ------------------------------------------------------------------------ */
+
+  // ✅  Calculo y formateo de presupuesto
+
+  // Calcular el total de presupuestos
+  calcularTotalIngresos(): number {
+    if (!this.ingresos$().values) return 0;
+    return (
+      this.ingresos$().reduce((total, item) => total + item.cantidad, 0) ?? 0
+    );
+  }
+
+  /* ----------------------- Inicio Util------------------------ */
 
   currencyOptions = {
     prefix: '$ ',
@@ -198,6 +262,7 @@ submit() {
     align: 'right',
     precision: 0,
   };
+
 
   formatMoneda(num: number) {
     const money = num;
@@ -233,23 +298,37 @@ submit() {
     }
   }
 
+  //Metdodo para formatear el campo de cantidad en tiempo real
+  formatCurrency(event: Event) {
+    const input = event.target as HTMLInputElement;
 
-//Metdodo para formatear el campo de cantidad en tiempo real
-formatCurrency(event: Event) {
-  const input = event.target as HTMLInputElement;
+    // Obtener valor numérico sin símbolos
+    let numericValue = input.value.replace(/[^0-9.-]+/g, '');
 
-  // Obtener valor numérico sin símbolos
-  let numericValue = input.value.replace(/[^0-9.-]+/g, '');
-
-  // Convertir a número y formatear
-  if (numericValue) {
-    const formatted = this.currencyPipe.transform(numericValue, 'USD', 'symbol', '1.0-0');
-    // 👆 '1.0-0' redondea a entero sin decimales
-    this.form.get('cantidad')?.setValue(formatted, { emitEvent: false });
-  } else {
-    this.form.get('cantidad')?.setValue('', { emitEvent: false });
+    // Convertir a número y formatear
+    if (numericValue) {
+      const formatted = this.currencyPipe.transform(
+        numericValue,
+        'USD',
+        'symbol',
+        '1.0-0'
+      );
+      // 👆 '1.0-0' redondea a entero sin decimales
+      this.form.get('cantidad')?.setValue(formatted, { emitEvent: false });
+    } else {
+      this.form.get('cantidad')?.setValue('', { emitEvent: false });
+    }
   }
+
+ /* ----------------------- Fin Util------------------------ */
+
+
+
+  //Metodo OnInit
+  ngOnInit(): void {
+    this.getIngresos();
   }
+
 
 }
 

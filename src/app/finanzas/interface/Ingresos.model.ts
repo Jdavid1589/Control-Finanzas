@@ -16,7 +16,7 @@ export interface Reg_Ingresos {
 
 
 export interface Reg_Ingresos_Dto {
-  fechaIngreso: string;
+   fechaIngreso: string;
   categoriaIngresos: number; // Solo el ID del Ingreso
   cantidad: number;
   descripcion: string;

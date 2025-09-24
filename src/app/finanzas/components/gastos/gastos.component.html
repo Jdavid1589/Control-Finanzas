@@ -1,128 +1,164 @@
-<div class="container p-2 bg-slate-400 rounded-xl shadow-lg">
-<div class="container mx-auto p-6">
-  <h2 class="text-2xl font-bold text-blue-700 mb-4">Gestión de Gastos</h2>
-  <h2 class="text-2xl font-montserrat  font-bold text-blue-700 mb-4">Teslo Shop</h2>
+<!-- <div class="container mx-auto my-4 p-4 bg-gradient-to-r from-green-300 to-blue-200 shadow-md rounded-2xl"> -->
+<div class=" container mx-auto shadow-md rounded-2xl ">
+  <div class="flex flex-col lg:flex-row gap-5">
+    <div class="flex-0.5 shadow rounded-xl p-4">
 
-  <!-- Formulario de registro de gasto -->
-  <div class="bg-white p-4 rounded-xl shadow-md mb-6">
-    <h3 class="text-lg font-semibold mb-3 text-gray-700">Registrar Gasto</h3>
+      <!-- Inicio Formulario de registro de gasto -->
+      <h2 class="font-bold text-blue-600 text-lg mb-2 text-center lg:text-center">REGISTRO</h2>
 
-    <form [formGroup]="gastoForm" (ngSubmit)="guardarGasto()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!--   <div class="divider"></div> -->
 
-     <!-- Fecha -->
-      <div>
-        <label class="block font-medium text-sm mb-1">Fecha</label>
-        <input
-          type="date"
-          formControlName="fechaGasto"
-          class="w-full border px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-        />
-        @if ( formUtils.isValidField( gastoForm, 'fechaGasto') ) {
-        <span class="form-text  text-red-500">
-          {{ formUtils.getFieldError(gastoForm, "fechaGasto") }}
-        </span>
-        }
-      </div>
+      <form autocomplete="off" [formGroup]="gastoForm" (ngSubmit)="submit()"
+        class=" p-2 px-8 shadow  frounded-xl space-y-3 ">
 
-    <!-- Categoría -->
-    <div>
-      <label for="categoriaGastosId" class="block font-semibold ">Categoría Gastos</label>
-      <select formControlName="categoriaGastosId" class="w-full border rounded px-3 py-2">
-        <option value="" disabled selected>Seleccione una categoría</option>
-        @for (cat of categorias$(); track cat.id) { <!-- ← Mejor track por cat.id -->
-        <option [value]="cat.id">{{ cat.nombreCategoria }}</option>
-        }
-      </select>
+        <!-- Fecha -->
+        <div>
+          <label class="block font-medium text-sm mb-1">Fecha</label>
+          <input type="date" formControlName="fechaGasto"
+            class="input input-bordered w-full font-montserrat text-blue-500"
+            [class.border-red-500]="gastoForm.get('fechaGasto')?.errors ?? false" />
+          @if ( formUtils.isValidField( gastoForm, 'fechaGasto') ) {
+          <span class="form-text  text-red-500">
+            {{ formUtils.getFieldError(gastoForm, "fechaGasto") }}
+          </span>
+          }
+        </div>
 
-      <!-- Corregir "categoria" por "categGastos" -->
-      @if (formUtils.isValidField(gastoForm, 'categoriaGastosId')) {
-      <span class="form-text text-red-500">
-        {{ formUtils.getFieldError(gastoForm, "categoriaGastosId") }} <!-- ← Aquí el cambio -->
-      </span>
-      }
-    </div>
+        <!-- Categoría -->
+        <div>
+          <label for="categoriaGastos" class="block font-semibold font-montserra">Categoría Gastos</label>
+          <select formControlName="categoriaGastos" class=" w-full  input input-bordered font-montserrat text-blue-500"
+            [class.border-red-500]="gastoForm.get('categoriaGastos')?.errors ?? false">
+            <option value="" disabled selected>Seleccione una categoría</option>
+            <!--  @for (cat of categorias$(); track cat.id) { -->
+            @for (cat of listGastosResource.value(); track cat.id) {
+            <option [value]="cat.id">{{ cat.nombreCategoria }}</option>
+            }
+          </select>
 
-       <!-- Precio -->
-      <div>
-        <label class="block font-medium text-sm mb-1 font-montserrat">Precio $</label>
-        <input
-          type="number"
-          formControlName="montoGasto"
-          step="0.01"
-          placeholder="minimo 1"
-          class="w-full border px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-        />
-        @if ( formUtils.isValidField( gastoForm, 'montoGasto') ) {
+          <!-- Corregir "categoria" por "categGastos" -->
+          @if (formUtils.isValidField(gastoForm, 'categoriaGastos')) {
+          <span class="form-text text-red-500">
+            {{ formUtils.getFieldError(gastoForm, "categoriaGastos") }} <!-- ← Aquí el cambio -->
+          </span>
+          }
+        </div>
+
+        <!-- monto Gasto -->
+        <div>
+          <label class="block font-medium text-sm mb-1">Precio $</label>
+          <input type="number" formControlName="montoGasto"
+            class="input input-bordered w-full font-montserrat text-blue-500"
+            [class.border-red-500]="gastoForm.get('montoGasto')?.errors ?? false" />
+
+          @if ( formUtils.isValidField( gastoForm, 'montoGasto') ) {
           <span class="form-text text-red-500">
             {{ formUtils.getFieldError(gastoForm, "montoGasto") }}
           </span>
           }
 
+        </div>
+
+        <!--  -->
+
+        <!-- Botón -->
+        <div class="flex items-end">
+          <button type="submit" [disabled]="gastoForm.invalid"
+            class="bg-blue-600 text-white font-montserrat px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition disabled:bg-gray-400">
+            {{ gastoForm.get('id')?.value ? 'Actualizar ingreso' : 'Registrar ingreso..' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Fin Formulario -->
+    <div class="flex ">
+      <div class="divider divider-horizontal "></div>
+
+    </div>
+
+    <!-- Tabla de gastos -->
+    <div class="flex-1 shadow rounded-xl p-4">
+      <h2 class="font-bold text-blue-500 text-lg mb-2 text-center lg:text-center font-montserrat">Liasta Gastos</h2>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <!-- head -->
+          <thead>
+            <tr>
+              <th></th>
+              <th>Fecha</th>
+              <th>categoria</th>
+              <th>Costo $</th>
+              <th>Acciones</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- row 1 -->
+            @for (gasto of gastosResource.value(); track $index) {
+            <tr class="hover font-montserrat">
+              <th>
+                <label>
+                  <input type="checkbox" class="checkbox" />
+                </label>
+              </th>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div>
+                    <div class="font-bold ">{{gasto.fechaGasto}}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div>
+                    <div class="font-bold">{{gasto.categoriaGastos.nombreCategoria}}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div>
+                    <div class="font-bold text-accent ">{{gasto.montoGasto | currency : "COP" : "symbol-narrow" :
+                      "1.1-4" }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <button (click)="editGasto(gasto)" class="btn btn-ghost btn-sm text-primary ">
+                  <mat-icon class="mat-18">edit</mat-icon>
+                </button>
+                &nbsp;
+                <button (click)="deleteGasto(gasto)" class="btn btn-error btn-xs text-primary">
+                  <mat-icon class="mat-18">delete</mat-icon>
+                </button>
+
+              </td>
+
+
+            </tr>
+            }
+
+        </table>
+        <!-- Resumen de la tabla -->
+        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+          <div class="text-sm text-gray-500">
+            Mostrando {{gastosResource.value()?.length || 0}} registros
+          </div>
+          <div class="stats shadow bg-blue-300/35">
+            <div class="stat">
+              <div class="stat-title text-green-500 font-montserrat font-bold text-sm">Gastos Totales</div>
+              <div class="stat-value text-primary text-2xl">
+                {{ calcularTotalGAstos() | currency:'COP':'symbol-narrow':'1.0-0' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
-
-      <!--  -->
-
-      <!-- Botón -->
-      <div class="flex items-end">
-        <button
-          type="submit"
-          [disabled]="gastoForm.invalid"
-          class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition disabled:bg-gray-400"
-        >
-          Guardar
-        </button>
-      </div>
-    </form>
-
+    </div>
 
 
   </div>
 
-  <!-- Tabla de gastos -->
-  <div class="bg-white p-4 rounded-xl shadow-md">
-    <h3 class="text-lg font-semibold mb-3 text-gray-700 font-montserrat">Gastos</h3>
-    <table class="w-full border-collapse border border-gray-200">
-      <thead class="bg-blue-300">
-        <tr>
-          <th class="border border-gray-300 px-4 py-2 text-left">Fecha</th>
-          <th class="border border-gray-300 px-4 py-2 text-left">Categoría</th>
-          <th class="border border-gray-300 px-4 py-2 text-left"> Monto $</th>
-          <th class="border border-gray-300 px-4 py-2 text-center">Acciones</th>
-        </tr>
-      </thead>
-      <tbody class="font-bold">
-        @for (gasto of gastosList$(); track $index) {
-      <!--   @for (gasto of productsResource.value(); track $index) { -->
-
-          <tr  class="hover:bg-gray-50">
-            <td class="border border-gray-300 px-4 py-2">{{ gasto.fechaGasto }}</td>
-            <td class="border border-gray-300 px-4 py-2">{{ gasto.categoriaGastos.nombreCategoria}}</td>
-            <td class="px-4 py-2 text-green-600 font-bold">${{ gasto.montoGasto }}</td>
-            <td class="border border-gray-300 px-4 py-2 text-center">
-              <button
-                (click)="eliminarGasto(gasto.id)"
-                class="bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 transition"
-              >
-                Eliminar
-              </button>
-            </td>
-          </tr>
-        }
-        @if (gastosList$().length===0) {
-          <tr class="hover:bg-gray-50">
-            <td colspan="4" class="text-center text-gray-500 py-3">No hay gastos registrados</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-</div>
-
-
-</div>
-
-   <!-- Para debuggear en template -->
-<!-- <div class=" text-blue-700 mt-4 text-xl">
-  Categorías cargadas: {{ categorias$().length }}
-  | Valor seleccionado: {{ gastoForm.get('categGastos')?.value }}
-</div> -->
+  <div class="divider divider-neutral my-6"></div>

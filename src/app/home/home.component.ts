@@ -14,12 +14,11 @@ import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { HomeService } from './home.service';
 import { MatIconModule } from '@angular/material/icon';
-import DashboardComponent from "../shared/dashboard/dashboard.component";
-import IngresosComponent from "../finanzas/components/ingresos/ingresos.component";
-import GastosComponent from "../finanzas/components/gastos/gastos.component";
 
 
 
+import GastosComponent from '@finanzas/components/gastos/gastos.component';
+import IngresosComponent from '@finanzas/components/ingresos/ingresos.component';
 
 
 
@@ -50,9 +49,8 @@ interface MenuItem {
     RouterLink,
     RouterModule,
     MATERIAL_MODULES,
-    DashboardComponent,
-    IngresosComponent,
-    GastosComponent
+    GastosComponent,
+    IngresosComponent
 ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'

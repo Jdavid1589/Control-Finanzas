@@ -1,24 +1,30 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@500&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Roboto&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600&display=swap");
+
+/* @import url("https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@500&family=Roboto&family=Inter:wght@400;600;700&family=Poppins:wght@400;500;700&family=Lato:wght@400;700&family=Source+Sans+Pro:wght@400;600&display=swap");
+ */
 @import "tailwindcss";
 
-@theme{
-  --font-montserrat: 'montserrat', sans-serif;
+@theme {
+  --font-montserrat: "Montserrat Alternates", sans-serif;
+  --font-roboto: "Roboto", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-poppins: "Poppins", sans-serif;
+  --font-lato: "Lato", sans-serif;
+  --font-source: "Source Sans Pro", sans-serif;
 }
 
-
- @plugin "daisyui" {
-   themes: sunset --default;
+@plugin "daisyui" {
+   themes: night --default;
+  /*  themes: sunset --default; */
    }
 
 
 
 
-
-
-/* @font-face {
-  font-family: "montserrat";
-  src: url("/assets/montserrat/montserrat-medium.ttf")
-    format("truetype");
-} */
 
